@@ -1,8 +1,11 @@
 package lotto.controller;
 
 import java.util.List;
+import java.util.Map;
 import lotto.domain.Lotto;
 import lotto.domain.LottoGenerator;
+import lotto.domain.LottoResult;
+import lotto.domain.Lottos;
 import lotto.view.input.InputView;
 import lotto.view.output.OutputView;
 
@@ -13,14 +16,22 @@ public class LottoController {
 
     public void run(){
         Integer purchase = readPurchaseAmount();
+
         List<Lotto> purchasedLotto = lottoGenerator.generateLotto(purchase);
+        Lottos purchasedLottos = new Lottos(purchasedLotto, purchase);
 
         output.printPurchaseCount(purchasedLotto.size());
         output.printLotto(purchasedLotto);
 
         Lotto winningLotto = readWinningLotto();
+        int bonusNumber = readBonusNumber(winningLotto);
 
-        readBonusNumber(winningLotto);
+        Map<LottoResult, Integer> results = purchasedLottos.calculateResults(winningLotto, bonusNumber);
+        long totalPrize = purchasedLottos.calculateTotalPrize(results);
+        double roi = purchasedLottos.calculateROI(totalPrize);
+
+        output.printWinningStatistics(results);
+        output.printROI(roi);
     }
 
     private Integer readPurchaseAmount(){
@@ -43,11 +54,10 @@ public class LottoController {
         }
     }
 
-    private void readBonusNumber(Lotto lotto){
+    private int readBonusNumber(Lotto lotto){
         while(true){
             try{
-                input.readInputBonus(lotto);
-                return;
+                return input.readInputBonus(lotto);
             } catch (IllegalArgumentException e){
                 output.printErrorMessage(e.getMessage());
             }
