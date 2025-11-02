@@ -27,9 +27,14 @@ public class InputView {
 
     public int readInputBonus(Lotto lotto){
         System.out.println(LOTTO_BONUS_NUMBER);
-        int bonusNumber = Integer.parseInt(Console.readLine());
-        inputValidator.checkBonusNumDuplicate(lotto, bonusNumber);
+        String input = Console.readLine();
 
-        return bonusNumber;
+        try {
+            int bonusNumber = Integer.parseInt(input);
+            inputValidator.checkBonusNumDuplicate(lotto, bonusNumber);
+            return bonusNumber;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("[ERROR] 보너스 번호는 숫자여야 합니다.");
+        }
     }
 }
