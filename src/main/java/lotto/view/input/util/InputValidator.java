@@ -33,11 +33,20 @@ public class InputValidator {
 
         String[] split = lottoNumbers.split(",");
         for (String s : split) {
-            int number = validateNumberDomain(Integer.parseInt(s));
+            int number = parseLottoNumber(s.trim());
+            validateNumberDomain(number);
             result.add(number);
         }
 
         return result;
+    }
+
+    private int parseLottoNumber(String numberString) {
+        try {
+            return Integer.parseInt(numberString);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("[ERROR] 로또 번호는 숫자여야 합니다.");
+        }
     }
 
     private void validateLottoNumberDuplicate(List<Integer> numbers) {
@@ -61,8 +70,9 @@ public class InputValidator {
         }
     }
 
-    private int validateNumberDomain(int number){
-        if(1<=number && number<=45) return number;
-        throw new IllegalArgumentException("[ERROR] 로또 번호는 1부터 45 사이의 숫자여야 합니다.");
+    private void validateNumberDomain(int number){
+        if(1>number || number>45){
+            throw new IllegalArgumentException("[ERROR] 로또 번호는 1부터 45 사이의 숫자여야 합니다.");
+        }
     }
 }
